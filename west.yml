@@ -1,0 +1,18 @@
+# Copyright (c) 2024 Nordic Semiconductor
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+
+manifest:
+  self:
+    west-commands: scripts/west-commands.yml
+    path: project
+
+  remotes:
+    - name: ncs
+      url-base: https://github.com/nrfconnect
+
+  projects:
+    - name: nrf
+      remote: ncs
+      repo-path: sdk-nrf
+      revision: 5c949be108654d83a6339fa8f00f301c7e4d3ce7
+      import: true
