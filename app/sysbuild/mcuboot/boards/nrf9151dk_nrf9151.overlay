@@ -1,0 +1,13 @@
+/*
+ * Copyright (c) 2025 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../../../dts/nrf9151dk_prelude.dtsi"
+#include "../../../dts/att_flash_partitions.dtsi"
+
+&uart0 {
+	status = "okay";
+	current-speed = <1000000>;
+};
