@@ -1,0 +1,48 @@
+#
+# Copyright (c) 2023 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+menu "App"
+
+config APP_SAMPLING_INTERVAL_SECONDS
+	int "Sampling interval"
+	default 600
+	help
+	  Interval in seconds that determines how often sensor and location data is
+	  collected.
+
+config APP_WATCHDOG_TIMEOUT_SECONDS
+	int "Watchdog timeout"
+	default 180
+	help
+	  Timeout in seconds for the main module watchdog.
+	  The timeout given in this option covers both:
+	    * Waiting for an incoming message in zbus_sub_wait_msg().
+	    * Time spent processing the message, defined by
+	      CONFIG_APP_MSG_PROCESSING_TIMEOUT_SECONDS.
+	  Ensure that this value exceeds CONFIG_APP_MSG_PROCESSING_TIMEOUT_SECONDS.
+	  A small difference between the two can mean more frequent watchdog feeds, which increases
+	  power consumption.
+
+config APP_MSG_PROCESSING_TIMEOUT_SECONDS
+	int "Maximum message processing time"
+	default 120
+	help
+	  Maximum time allowed for processing a single message in the module's state machine.
+	  The value must be smaller than CONFIG_APP_WATCHDOG_TIMEOUT_SECONDS.
+
+config APP_RECONNECT_BACKOFF_MAX_SECONDS
+	int "Maximum network reconnect back-off"
+	default 3600
+	help
+	  Upper bound in seconds for the network reconnect back-off. After a failed connection
+	  attempt the application restarts the terrestrial (TN) search, and on each consecutive
+	  failure the delay before the next attempt doubles until it reaches this value. The
+	  back-off is reset on a successful connection.
+
+module = APP
+module-str = APP
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu
