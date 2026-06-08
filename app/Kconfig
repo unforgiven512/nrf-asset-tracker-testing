@@ -1,0 +1,55 @@
+#
+# Copyright (c) 2024 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Asset Tracker Template"
+
+rsource "src/Kconfig.main"
+rsource "src/modules/power/Kconfig.power"
+rsource "src/modules/network/Kconfig.network"
+rsource "src/modules/cloud/Kconfig.cloud"
+rsource "src/modules/location/Kconfig.location"
+rsource "src/modules/led/Kconfig.led"
+rsource "src/modules/fota/Kconfig.fota"
+rsource "src/modules/environmental/Kconfig.environmental"
+rsource "src/modules/button/Kconfig.button"
+rsource "src/modules/storage/Kconfig.storage"
+rsource "src/modules/sgp4/Kconfig.sgp4"
+rsource "src/inspect/Kconfig.inspect"
+rsource "memfault/Kconfig.memfault"
+
+endmenu
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu
+
+if MEMFAULT
+
+# Coredump storage defaults when Memfault is enabled (overlay-memfault.conf):
+# - nRF54L: RRAM partition (see boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay).
+# - nRF91: internal flash via NCS NVMC backend + partition size (nrfx NVMC).
+choice MEMFAULT_COREDUMP_STORAGE
+	default MEMFAULT_COREDUMP_STORAGE_RRAM if SOC_SERIES_NRF54L
+endchoice
+
+config MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
+	default y if SOC_SERIES_NRF91
+
+if MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
+
+config PM_PARTITION_SIZE_MEMFAULT_STORAGE
+	default 0x2A000 if SOC_SERIES_NRF91
+
+endif # MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
+
+# Align with Memfault nRF54L demo (noinit regions for reboot tracking / RAM dump).
+config MEMFAULT_REBOOT_TRACKING_REGION
+	default "memfault_noinit.memfault_reboot_info" if SOC_SERIES_NRF54L
+
+config MEMFAULT_RAM_BACKED_COREDUMP_REGION
+	default "memfault_noinit.memfault_coredump" if SOC_SERIES_NRF54L
+
+endif # MEMFAULT
